@@ -1,0 +1,46 @@
+<Window x:Class="SIPUS.Windows.StaffEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Form Staff" Width="540" Height="620" MinWidth="500" MinHeight="580"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
+        Background="#F4F6FB" FontFamily="Segoe UI">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock x:Name="txtTitle" Text="Tambah Staff" FontSize="24" FontWeight="Bold" Foreground="#202A3C" />
+            <TextBlock Text="Username digunakan untuk login. Password disimpan dalam bentuk hash." FontSize="12" Foreground="#7E8799" Margin="0,5,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Nama lengkap *" FontSize="12" FontWeight="SemiBold" Foreground="#30394B" Margin="0,0,0,6" />
+                <TextBox x:Name="txtNamaLengkap" Height="40" Padding="10,8" FontSize="13" MaxLength="100" />
+
+                <TextBlock Text="Username *" FontSize="12" FontWeight="SemiBold" Foreground="#30394B" Margin="0,16,0,6" />
+                <TextBox x:Name="txtUsername" Height="40" Padding="10,8" FontSize="13" MaxLength="50" />
+                <TextBlock Text="Username tidak boleh mengandung spasi dan harus unik." FontSize="11" Foreground="#7E8799" Margin="0,5,0,0" />
+
+                <Border Background="#FFFFFF" BorderBrush="#E7EBF2" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,20,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="txtPasswordSectionTitle" Text="Password akun *" FontSize="13" FontWeight="SemiBold" Foreground="#252E40" />
+                        <TextBlock x:Name="txtPasswordHelp" Text="Gunakan minimal 10 karakter." FontSize="11" Foreground="#7E8799" Margin="0,4,0,10" TextWrapping="Wrap" />
+                        <TextBlock Text="Password" FontSize="12" FontWeight="SemiBold" Foreground="#30394B" Margin="0,0,0,6" />
+                        <PasswordBox x:Name="pwdPassword" Height="40" Padding="10,8" FontSize="13" MaxLength="128" />
+                        <TextBlock Text="Konfirmasi password" FontSize="12" FontWeight="SemiBold" Foreground="#30394B" Margin="0,12,0,6" />
+                        <PasswordBox x:Name="pwdConfirmPassword" Height="40" Padding="10,8" FontSize="13" MaxLength="128" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Batal" Width="100" Height="40" Margin="0,0,10,0" Padding="12,0" Click="Cancel_Click" />
+            <Button Content="Simpan" Width="120" Height="40" Padding="12,0" Background="#625BEE" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Click="Save_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

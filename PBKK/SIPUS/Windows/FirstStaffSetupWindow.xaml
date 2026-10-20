@@ -1,0 +1,87 @@
+<Window x:Class="SIPUS.FirstStaffSetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SIPUS | Setup Akun Staff Pertama"
+        Width="600" Height="700" MinWidth="600" MinHeight="700"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="#F3F5FA" FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#3F485B" />
+            <Setter Property="Margin" Value="0,0,0,7" />
+        </Style>
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#252E40" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#DCE2ED" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="PasswordInputStyle" TargetType="PasswordBox">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#252E40" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#DCE2ED" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Border Background="White" Margin="24" Padding="30" CornerRadius="18"
+                BorderBrush="#E6EAF2" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Width="48" Height="48" CornerRadius="14" Background="#625BEE" HorizontalAlignment="Left">
+                        <TextBlock Text="S" Foreground="White" FontSize="27" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Setup akun staff pertama" FontSize="24" FontWeight="Bold"
+                               Foreground="#202A3C" Margin="0,18,0,0" />
+                    <TextBlock Text="Buat akun login untuk mulai menggunakan SIPUS. Proses ini hanya tersedia selama belum ada akun dengan password hash SIPUS yang valid."
+                               FontSize="12" Foreground="#778196" TextWrapping="Wrap" Margin="0,8,0,18" />
+
+                    <Border Background="#FFF8E7" BorderBrush="#F5E2AB" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,18">
+                        <TextBlock Text="Setup awal menambahkan record baru ke dbo.Staff dan tidak mengubah record staff demo atau transaksi lama. Gunakan username yang belum dipakai."
+                                   FontSize="11" Foreground="#805B0B" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBlock Text="Nama lengkap" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox x:Name="txtFullName" Style="{StaticResource InputStyle}" MaxLength="100" />
+
+                    <TextBlock Text="Username" Style="{StaticResource FieldLabelStyle}" Margin="0,15,0,7" />
+                    <TextBox x:Name="txtUsername" Style="{StaticResource InputStyle}" MaxLength="50" />
+
+                    <TextBlock Text="Password (minimal 10 karakter)" Style="{StaticResource FieldLabelStyle}" Margin="0,15,0,7" />
+                    <PasswordBox x:Name="pwdPassword" Style="{StaticResource PasswordInputStyle}" MaxLength="128" />
+
+                    <TextBlock Text="Konfirmasi password" Style="{StaticResource FieldLabelStyle}" Margin="0,15,0,7" />
+                    <PasswordBox x:Name="pwdConfirmPassword" Style="{StaticResource PasswordInputStyle}" MaxLength="128" />
+
+                    <TextBlock x:Name="txtSetupStatus" TextWrapping="Wrap" FontSize="11.5" Foreground="#B42318" Margin="0,14,0,0" />
+
+                    <Grid Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Batal" Click="Cancel_Click" Height="42"
+                                Background="White" Foreground="#4B5565" BorderBrush="#DCE2ED"
+                                BorderThickness="1" FontWeight="SemiBold" Cursor="Hand" />
+                        <Button x:Name="btnCreateAccount" Grid.Column="2" Content="Buat Akun" Click="CreateAccount_Click" Height="42"
+                                Background="#625BEE" Foreground="White" BorderThickness="0"
+                                FontWeight="SemiBold" Cursor="Hand" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>
