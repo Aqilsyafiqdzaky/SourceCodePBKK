@@ -157,6 +157,4 @@ public/css/app.css          # Styling tambahan
  tests/Feature/             # Feature tests
 ```
 
-## 9. Catatan pengembangan
 
-Paket ini merupakan implementasi dasar yang mengikuti ruang lingkup tema Aspirasiku pada poster tugas. Sebelum presentasi, sesuaikan istilah kategori dan deskripsi sistem dengan lingkungan studi kasus kelompok. Fitur notifikasi WhatsApp, chat real-time, dan pengaduan anonim sengaja tidak dimasukkan agar fokus pada fitur inti.
