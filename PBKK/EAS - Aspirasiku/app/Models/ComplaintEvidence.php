@@ -15,10 +15,18 @@ class ComplaintEvidence extends Model
         'original_name',
         'mime_type',
         'file_size',
+        'file_content',
     ];
+
+    protected $hidden = ['file_content'];
 
     public function complaint(): BelongsTo
     {
         return $this->belongsTo(Complaint::class);
+    }
+
+    public function isImage(): bool
+    {
+        return str_starts_with((string) $this->mime_type, 'image/');
     }
 }

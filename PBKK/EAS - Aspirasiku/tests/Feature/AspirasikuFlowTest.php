@@ -134,4 +134,131 @@ class AspirasikuFlowTest extends TestCase
         ])->assertRedirect();
         $this->assertDatabaseHas('complaint_responses', ['complaint_id' => $complaint->id, 'user_id' => $admin->id]);
     }
+
+    public function test_reporter_and_admin_can_view_their_dashboards(): void
+    {
+        $reporter = User::create([
+            'name' => 'Pelapor Dashboard',
+            'email' => 'reporter-dashboard@example.test',
+            'role' => 'pelapor',
+            'password' => 'password123',
+        ]);
+        $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
+
+        $this->actingAs($reporter)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-page-skeleton', false)
+            ->assertSee('Dashboard Pelapor');
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-page-skeleton', false)
+            ->assertSee('Dashboard Admin');
+    }
+
+    public function test_registration_validation_errors_are_displayed_in_indonesian(): void
+    {
+        $response = $this->from(route('register'))->post(route('register.store'), [
+            'name' => 'Budi Pelapor',
+            'email' => 'budi-mismatch@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'berbeda123',
+        ]);
+
+        $response->assertRedirect(route('register'));
+        $response->assertSessionHasErrors('password');
+        $this->assertSame(
+            'Konfirmasi password tidak cocok.',
+            session('errors')->first('password')
+        );
+    }
+
+    public function test_admin_can_attach_completion_photo_when_updating_status_and_access_is_protected(): void
+    {
+        Storage::fake('local');
+        $admin = User::create(['name' => 'Admin Foto', 'email' => 'admin-photo@example.test', 'role' => 'admin', 'password' => 'password123']);
+        $reporter = User::create(['name' => 'Pelapor Foto', 'email' => 'reporter-photo@example.test', 'role' => 'pelapor', 'password' => 'password123']);
+        $other = User::create(['name' => 'Pelapor Lain', 'email' => 'other-photo@example.test', 'role' => 'pelapor', 'password' => 'password123']);
+
+        $complaint = Complaint::create([
+            'complaint_number' => 'ASP-3-20261216-PHOTO',
+            'user_id' => $reporter->id,
+            'category_id' => Category::firstOrFail()->id,
+            'status_id' => Status::where('code', 'processing')->firstOrFail()->id,
+            'title' => 'Perbaikan jalan berlubang',
+            'description' => 'Jalan di depan kompleks berlubang cukup dalam dan membahayakan pengendara.',
+            'submitted_at' => now(),
+        ]);
+
+        $completed = Status::where('code', 'completed')->firstOrFail();
+
+        $this->actingAs($admin)->patch(route('admin.complaints.update-status', $complaint), [
+            'status_id' => $completed->id,
+            'note' => 'Jalan sudah ditambal dan dirapikan.',
+            'evidence' => UploadedFile::fake()->image('selesai.jpg'),
+        ])->assertRedirect();
+
+        $history = ComplaintStatusHistory::where('complaint_id', $complaint->id)->latest('id')->firstOrFail();
+        $this->assertTrue($history->hasEvidence());
+        Storage::disk('local')->assertExists($history->evidence_path);
+
+        $this->actingAs($other)->get(route('histories.evidence', $history))->assertForbidden();
+        $this->actingAs($reporter)->get(route('histories.evidence', [$history, 'inline' => 1]))->assertOk();
+        $this->actingAs($admin)->get(route('histories.evidence', $history))->assertOk();
+
+        $this->actingAs($reporter)
+            ->get(route('complaints.show', $complaint))
+            ->assertOk()
+            ->assertSee('TRACKING PENANGANAN')
+            ->assertSee('Bukti Penyelesaian');
+    }
+
+    public function test_database_evidence_storage_works_for_serverless_deployment(): void
+    {
+        putenv('EVIDENCE_STORAGE=database');
+        $_ENV['EVIDENCE_STORAGE'] = 'database';
+        $_SERVER['EVIDENCE_STORAGE'] = 'database';
+
+        try {
+            $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
+            $reporter = User::create(['name' => 'Serverless Pelapor', 'email' => 'serverless@example.test', 'role' => 'pelapor', 'password' => 'password123']);
+            $category = Category::firstOrFail();
+
+            $this->actingAs($reporter)->post(route('complaints.store'), [
+                'category_id' => $category->id,
+                'title' => 'Laporan mode database',
+                'description' => 'Menguji penyimpanan bukti pengaduan langsung ke database untuk deployment serverless.',
+                'evidences' => [UploadedFile::fake()->image('pelapor.png')],
+            ])->assertRedirect();
+
+            $complaint = Complaint::where('user_id', $reporter->id)->firstOrFail();
+            $evidence = ComplaintEvidence::where('complaint_id', $complaint->id)->firstOrFail();
+            $this->assertTrue(str_starts_with($evidence->file_path, 'db://'));
+            $this->assertNotEmpty($evidence->file_content);
+
+            $completed = Status::where('code', 'completed')->firstOrFail();
+            $this->actingAs($admin)->patch(route('admin.complaints.update-status', $complaint), [
+                'status_id' => $completed->id,
+                'note' => 'Selesai ditindaklanjuti.',
+                'evidence' => UploadedFile::fake()->image('admin-selesai.jpg'),
+            ])->assertRedirect();
+
+            $history = ComplaintStatusHistory::where('complaint_id', $complaint->id)
+                ->where('to_status_id', $completed->id)
+                ->firstOrFail();
+            $this->assertTrue(str_starts_with((string) $history->evidence_path, 'db://'));
+            $this->assertNotEmpty($history->evidence_content);
+
+            $inlineResponse = $this->actingAs($reporter)->get(route('evidences.download', [$evidence, 'inline' => 1]));
+            $inlineResponse->assertOk();
+            $this->assertStringContainsString('inline', (string) $inlineResponse->headers->get('Content-Disposition'));
+
+            $this->actingAs($reporter)->get(route('histories.evidence', $history))->assertOk();
+        } finally {
+            putenv('EVIDENCE_STORAGE');
+            unset($_ENV['EVIDENCE_STORAGE'], $_SERVER['EVIDENCE_STORAGE']);
+        }
+    }
 }

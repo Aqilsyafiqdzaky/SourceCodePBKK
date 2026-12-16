@@ -12,10 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Gunakan penanganan exception bawaan Laravel.
+        $exceptions->report(function (\Throwable $e): bool {
+            error_log(sprintf('[APP_ERROR] %s: %s (%s:%d)', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
+            return false;
+        });
     })->create();

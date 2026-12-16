@@ -23,6 +23,7 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->midd
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/bukti/{evidence}', [EvidenceController::class, 'download'])->name('evidences.download');
+    Route::get('/riwayat-bukti/{history}', [EvidenceController::class, 'historyEvidence'])->name('histories.evidence');
 
     Route::middleware('role:pelapor')->group(function (): void {
         Route::get('/pengaduan', [ComplaintController::class, 'index'])->name('complaints.index');

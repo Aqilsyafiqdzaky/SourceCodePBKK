@@ -154,7 +154,26 @@ database/
 resources/views/           # Blade templates
 routes/web.php              # Web routes
 public/css/app.css          # Styling tambahan
- tests/Feature/             # Feature tests
+tests/Feature/              # Feature tests
+api/index.php               # Entry point serverless Vercel
+vercel.json                 # Konfigurasi runtime PHP & routing Vercel
 ```
+
+## 9. Deploy ke Vercel (Laravel + Cloud SQL)
+
+Proyek ini sudah dilengkapi `api/index.php`, `vercel.json`, `.vercelignore`, dukungan koneksi `mysql` maupun `pgsql`, serta mode penyimpanan bukti `EVIDENCE_STORAGE=database` agar file lampiran dan bukti penyelesaian foto tetap persisten di lingkungan serverless read-only.
+
+1. Siapkan database SQL cloud (misalnya Neon/Supabase PostgreSQL atau cloud MySQL seperti Aiven/PlanetScale/TiDB).
+2. Atur Environment Variables di project Vercel:
+   - `APP_KEY` (salin dari `php artisan key:generate --show`)
+   - `APP_URL` (URL domain `.vercel.app` Anda)
+   - `DB_CONNECTION` (`pgsql` atau `mysql`)
+   - `DB_URL` (atau isi `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, dan `DB_SSLMODE=require` untuk PostgreSQL cloud)
+   - `ASPIRASIKU_ADMIN_EMAIL`, `ASPIRASIKU_ADMIN_NAME`, `ASPIRASIKU_ADMIN_PASSWORD`
+3. Jalankan migrasi & seeder ke database cloud dari lokal sekali sebelum/sesudah deploy:
+   ```powershell
+   php artisan migrate --seed --force
+   ```
+4. Push ke GitHub lalu deploy via Vercel Dashboard atau `vercel --prod`.
 
 
